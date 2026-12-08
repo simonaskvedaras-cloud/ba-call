@@ -1,1 +1,55 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BalanceArt – Skambutis</title>
+  <style>
+    body { margin: 0; padding: 24px; font-family: -apple-system, Segoe UI, Arial, sans-serif; background: #f5f7fa; display: flex; align-items: center; justify-content: center; min-height: 100vh; box-sizing: border-box; }
+    .card { background: #fff; padding: 28px 22px; border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.08); text-align: center; width: 100%; max-width: 360px; }
+    .btn { display: block; background: #27ae60; color: #fff; text-decoration: none; font-size: 22px; font-weight: 700; padding: 18px 16px; border-radius: 12px; margin: 18px 0 12px; }
+    .num { display: block; font-size: 17px; font-weight: 400; margin-top: 6px; }
+    .hint { font-size: 12px; color: #7f8c8d; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div style="font-size:13px; color:#7f8c8d; font-weight:600;">BALANCEART ERP</div>
+    <a id="callBtn" class="btn" href="#">📞 <span id="lbl">Skambinti</span><span id="num" class="num"></span></a>
+    <div id="hint" class="hint">Atidaromas telefono rinkiklis...</div>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var isEN = (params.get("lang") || "").toUpperCase() === "EN";
+      var raw = "";
+      if (window.location.hash && window.location.hash.length > 1) {
+        try { raw = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { raw = window.location.hash.slice(1); }
+      } else {
+        raw = params.get("n") || "";
+      }
+      var tel = raw.replace(/[^0-9+]/g, "").slice(0, 16);
+      if (tel && tel.charAt(0) !== "+" && /^[0-9]{8,15}$/.test(tel)) tel = "+" + tel;
 
+      var btn = document.getElementById("callBtn");
+      var lbl = document.getElementById("lbl");
+      var num = document.getElementById("num");
+      var hint = document.getElementById("hint");
+
+      if (!tel || tel.replace(/\D/g, "").length < 6) {
+        btn.style.display = "none";
+        hint.textContent = isEN ? "Invalid phone number." : "Neteisingas telefono numeris.";
+        return;
+      }
+
+      lbl.textContent = isEN ? "Call Now" : "Skambinti";
+      num.textContent = tel;
+      hint.textContent = isEN ? "Opening dialer... Tap the button if needed." : "Atidaromas rinkiklis... Jei neatidarė, bakstelėkite mygtuką.";
+      btn.href = "tel:" + tel;
+
+      // Momentinis automatinis skambučio iškvietimas (be iframe apribojimų!)
+      window.location.href = "tel:" + tel;
+    })();
+  </script>
+</body>
+</html>
